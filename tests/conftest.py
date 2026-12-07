@@ -1,7 +1,7 @@
 import pytest
 from datetime import datetime, timezone
 from decimal import Decimal
-from src.processor.modelos import Oferta, Produto
+from src.processor.modelos import Oferta, Produto, TipoLoja, Comissoes
 
 
 @pytest.fixture
@@ -17,25 +17,37 @@ def produto_base():
         vendas=250,
         link_produto="https://exemplo.com/produto",
         imagem_url="https://exemplo.com/imagem.jpg",
-        categorias_id=("100", "200"),
+        categorias_id=("100190", ),
+        tipos_loja=(TipoLoja.LOJA_OFICIAL.value,),
         loja_id="456",
-        loja_nome="Loja Teste",
-        loja_tipo="oficial",
+        loja_nome="Loja Teste"
     )
 
+@pytest.fixture
+def comissoes_base():
+    return Comissoes(
+        valor=Decimal("13.00"),
+        taxa_total=Decimal("0.13"),
+        taxa_vendedor=Decimal("0.10"),
+        taxa_shopee=Decimal("0.03"),
+        taxa_app_existente=Decimal("0.13"),
+        taxa_app_novo=Decimal("0.13"),
+        taxa_web_existente=Decimal("0.13"),
+        taxa_web_novo=Decimal("0.13"),
+    )
 
 @pytest.fixture
-def oferta_base(produto_base):
+def oferta_base(produto_base, comissoes_base):
     """Oferta válida no limite mínimo de desconto configurado."""
     return Oferta(
         produto=produto_base,
+        comissoes=comissoes_base,
         desconto_percentual=Decimal("35.0"),
         link_oferta="https://exemplo.com/oferta",
-        comissao=Decimal("10.0"),
-        taxa_comissao=Decimal("10.0"),
         inicio_vigencia=datetime(2026, 9, 1, tzinfo=timezone.utc),
         fim_vigencia=datetime(2026, 9, 30, 23, 59, 59, tzinfo=timezone.utc),
     )
+
 
 
 @pytest.fixture

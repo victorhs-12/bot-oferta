@@ -39,3 +39,19 @@ def test_ids_api_sao_texto_ou_inteiro():
 
     for categoria in categorias:
         assert all(isinstance(i, (str, int)) for i in categoria["ids_api"])
+
+def test_categorias_possui_ids_configurados():
+    categorias = carregar_config()["shopee"]["categorias"]
+
+    for categoria in categorias:
+        assert categoria["ids_api"]
+
+def test_ids_apis_sao_validos():
+    categorias = carregar_config()["shopee"]["categorias"]
+
+    for categoria in categorias:
+        for id_api in categoria["ids_api"]:
+            assert isinstance(id_api, int)
+            assert not isinstance(id_api, bool)
+            assert id_api > 0
+

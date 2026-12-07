@@ -2,10 +2,10 @@ shopee:
   url: https://shopee.com.br/
   categorias: 
     - nome: Cozinha
-      ids_api: []
+      ids_api: [100190, 100194, 10195, 100204, 100209]
     
     - nome: Eletrônicos
-      ids_api: []
+      ids_api: [101999, 101933, 100578]
 
   timeout_segundos: 90
 

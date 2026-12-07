@@ -18,15 +18,15 @@ def test_produto_armazena_dados_da_api(produto_base):
     assert produto_base.categorias_id == ("100", "200")
     assert produto_base.loja_id == "456"
     assert produto_base.loja_nome == "Loja Teste"
-    assert produto_base.loja_tipo == "oficial"
+    assert produto_base.tipos_loja == (1,)
 
 
 def test_oferta_armazena_dados_comerciais(oferta_base, produto_base):
     assert oferta_base.produto == produto_base
     assert oferta_base.desconto_percentual == Decimal("35.0")
     assert oferta_base.link_oferta == "https://exemplo.com/oferta"
-    assert oferta_base.comissao == Decimal("10.0")
-    assert oferta_base.taxa_comissao == Decimal("10.0")
+    assert oferta_base.comissoes.valor == Decimal("10.0")
+    assert oferta_base.comissoes.taxa_total == Decimal("10.0")
     assert oferta_base.inicio_vigencia == datetime(2026, 9, 1, tzinfo=timezone.utc)
     assert oferta_base.fim_vigencia == datetime(
         2026, 9, 30, 23, 59, 59, tzinfo=timezone.utc
@@ -117,3 +117,63 @@ def test_oferta_rejeita_inicio_igual_ou_posterior_ao_fim(oferta_base):
 def test_oferta_rejeita_produto_invalido(oferta_base):
     with pytest.raises(TypeError):
         replace(oferta_base, produto="123")
+
+
+CAMPOS_TAXA = (
+    "taxa_total",
+    "taxa_vendedor",
+    "taxa_shopee",
+    "taxa_app_existente",
+    "taxa_app_novo",
+    "taxa_web_existente",
+    "taxa_web_novo",
+)
+
+@pytest.mark.parametrize("campo", CAMPOS_TAXA)
+def test_comissoes_rejeitam_float(comissoes_base, campo):
+    with pytest.raises(TypeError):
+        replace(comissoes_base, **{campo: 0.1})
+
+
+@pytest.mark.parametrize("campo", CAMPOS_TAXA)
+@pytest.mark.parametrize(
+    "valor",
+    [
+        Decimal("-0.01"),
+        Decimal("1.01"),
+        Decimal("NaN"),
+        Decimal("Infinity"),
+    ],
+)
+def test_comissoes_rejeitam_valores_invalidos(comissoes_base, campo, valor):
+    with pytest.raises(ValueError):
+        replace(comissoes_base, **{campo: valor})
+
+@pytest.mark.parametrize("campo", CAMPOS_TAXA)
+@pytest.mark.parametrize("valor", [Decimal("0"), Decimal("1")])
+
+def test_comissoes_aceitam_valores_validos(comissoes_base, campo, valor):
+    comissoes = replace(comissoes_base, **{campo: valor})
+    assert getattr(comissoes, campo) == valor
+
+
+@pytest.mark.parametrize(
+    ("entrada", "esperado"),
+    [
+        ([], ()),
+        ([1], (1,)),
+        ([2], (2,)),
+        ([4], (4,)),
+        ([1, 4], (1, 4)),
+        ([1, 8], (1, 8)),
+    ]
+
+)
+def test_produto_normaliza_tipos_loja(produto_base, entrada, esperado):
+    produto = replace(produto_base, tipos_loja=entrada)
+    assert produto.tipos_loja == esperado
+
+def test_produto_rejeita_tipos_loja_invalidos(produto_base):
+    with pytest.raises(TypeError):
+        replace(produto_base, tipos_loja=[1, 8])
+
